@@ -300,6 +300,39 @@ body {
 .summary-item .value { font-weight: 700; }
 .summary-item .value.highlight { color: var(--accent); font-size: 1.1rem; }
 
+/* Benchmark stats row */
+.bench-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.bench-stat {
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 0.75rem;
+  text-align: center;
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.bench-stat .stat-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.bench-stat .stat-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bench-stat .stat-vs {
+  font-size: 0.7rem;
+  margin-top: 0.15rem;
+}
+.bench-stat .stat-vs.good { color: var(--success); }
+.bench-stat .stat-vs.bad { color: var(--danger); }
+.bench-stat .stat-vs.neutral { color: var(--warning); }
+
 /* Dimension Cards */
 .dim-grid {
   display: grid;
@@ -353,6 +386,7 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
 }
+.chart-row.single { grid-template-columns: 1fr; }
 .chart-figure {
   margin: 0;
 }
@@ -362,6 +396,52 @@ body {
   color: var(--ink);
   margin-bottom: 0.75rem;
   text-align: center;
+}
+
+/* ===== Commute Detail ===== */
+.commute-detail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.commute-detail .detail-item {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  border: 1.5px solid var(--rule);
+}
+.commute-detail .detail-item .detail-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.3rem;
+}
+.commute-detail .detail-item .detail-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+.commute-detail .detail-item .detail-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.commute-detail .detail-item .detail-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+/* ===== Humor tag ===== */
+.humor-note {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: rgba(59,130,246,0.08);
+  padding: 0.15rem 0.6rem;
+  border-radius: 10px;
+  margin-top: 0.4rem;
+  font-style: italic;
 }
 
 /* Final Evaluation */
@@ -419,6 +499,8 @@ body {
   .score-overview { grid-template-columns: 1fr; }
   .dim-grid { grid-template-columns: repeat(2, 1fr); }
   .chart-row { grid-template-columns: 1fr; }
+  .commute-detail { grid-template-columns: 1fr; }
+  .bench-row { grid-template-columns: repeat(2, 1fr); }
   .header h1 { font-size: 1.5rem; }
   .card { padding: 1.25rem; }
 }
@@ -521,8 +603,8 @@ body {
       <div class="form-grid">
         <div class="form-group">
           <label>每周工作小时数</label>
-          <input type="number" id="workHours" placeholder="例如：48" min="30" max="90" required>
-          <span class="hint">法定标准40h，全国平均约48.6h，996约60-72h</span>
+          <input type="number" id="workHours" placeholder="例如：48" min="30" max="80" required>
+          <span class="hint">含加班时间，全国平均约48.6小时/周</span>
         </div>
         <div class="form-group">
           <label>单程通勤时间（分钟）</label>
@@ -530,9 +612,36 @@ body {
           <span class="hint">全国主要城市平均约36分钟，北京约47分钟</span>
         </div>
         <div class="form-group">
+          <label>通勤方式</label>
+          <select id="commuteMode">
+            <option value="metro">地铁/轻轨</option>
+            <option value="bus">公交</option>
+            <option value="car">自驾</option>
+            <option value="bike">骑行/步行</option>
+            <option value="taxi">打车/网约车</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>每月通勤费用（元）</label>
+          <input type="number" id="commuteCost" placeholder="例如：200" min="0" max="5000" value="0">
+          <span class="hint">公交地铁月支出 or 油费/停车费</span>
+        </div>
+        <div class="form-group">
+          <label>租房情况</label>
+          <select id="rentType">
+            <option value="rent">自己租房</option>
+            <option value="home">住家里（免房租）</option>
+            <option value="dorm">公司宿舍</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>每月房租（元）</label>
+          <input type="number" id="monthlyRent" placeholder="例如：2000" min="0" max="10000" value="0">
+          <span class="hint">住家里或宿舍填0</span>
+        </div>
+        <div class="form-group">
           <label>加班频率</label>
           <select id="overtime" required>
-            <option value="">请选择</option>
             <option value="never">几乎不加班</option>
             <option value="rarely">偶尔加班（每月1-2次）</option>
             <option value="sometimes">经常加班（每周1-2次）</option>
@@ -543,7 +652,6 @@ body {
         <div class="form-group">
           <label>加班是否有加班费</label>
           <select id="otPay" required>
-            <option value="">请选择</option>
             <option value="yes">有，按法定标准支付</option>
             <option value="some">有，但低于法定标准</option>
             <option value="tiaoxiu">无加班费，但可调休</option>
@@ -553,19 +661,18 @@ body {
       </div>
     </div>
 
-    <!-- 福利与保障 -->
+    <!-- 福利保障 -->
     <div class="card">
-      <div class="card-title"><span class="icon">🛡️</span> 福利与保障</div>
+      <div class="card-title"><span class="icon">🛡️</span> 福利保障</div>
       <div class="form-grid">
         <div class="form-group">
           <label>年假天数</label>
           <input type="number" id="annualLeave" placeholder="例如：5" min="0" max="30" required>
-          <span class="hint">法定标准：满1年不满10年为5天</span>
+          <span class="hint">法定最低5天，外企/大厂通常10-15天</span>
         </div>
         <div class="form-group">
           <label>五险一金缴纳情况</label>
           <select id="insurance" required>
-            <option value="">请选择</option>
             <option value="full">全额缴纳（按实际工资基数）</option>
             <option value="min">按最低基数缴纳</option>
             <option value="partial">只缴五险，无一金</option>
@@ -575,7 +682,6 @@ body {
         <div class="form-group">
           <label>公积金缴纳比例</label>
           <select id="housingFund" required>
-            <option value="">请选择</option>
             <option value="12">12%（最高档）</option>
             <option value="10">10%</option>
             <option value="8">8%</option>
@@ -584,26 +690,26 @@ body {
             <option value="0">无公积金</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group full">
           <label>其他福利（可多选）</label>
-          <div class="checkbox-group" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding-top:0.3rem;">
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="meal"> 餐补/食堂
+          <div class="form-grid cols-3">
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="meal"> 餐补/食堂
             </label>
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="housing"> 住房补贴/宿舍
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="housing"> 住房补贴/宿舍
             </label>
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="transport"> 交通补贴
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="transport"> 交通补贴
             </label>
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="training"> 培训/学习机会
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="training"> 培训/学习机会
             </label>
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="gym"> 健身房/体检
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="gym"> 健身房/体检
             </label>
-            <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;font-weight:400;cursor:pointer;">
-              <input type="checkbox" value="bonus"> 年终奖/绩效奖金
+            <label style="display:flex;align-items:center;gap:0.4rem;font-weight:400;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" name="perks" value="bonus"> 年终奖/绩效奖金
             </label>
           </div>
         </div>
@@ -612,15 +718,14 @@ body {
 
     <!-- 工作环境 -->
     <div class="card">
-      <div class="card-title"><span class="icon">🏢</span> 工作环境与成长</div>
-      <div class="form-grid">
+      <div class="card-title"><span class="icon">🏢</span> 工作环境评估</div>
+      <div class="form-grid cols-3">
         <div class="form-group">
           <label>办公环境评分</label>
           <div class="range-group">
             <input type="range" id="envScore" min="1" max="10" value="6" oninput="document.getElementById('envScoreVal').textContent=this.value">
             <span class="range-value" id="envScoreVal">6</span>
           </div>
-          <span class="hint">1=非常差，10=顶级办公环境</span>
         </div>
         <div class="form-group">
           <label>团队氛围评分</label>
@@ -628,7 +733,6 @@ body {
             <input type="range" id="teamScore" min="1" max="10" value="6" oninput="document.getElementById('teamScoreVal').textContent=this.value">
             <span class="range-value" id="teamScoreVal">6</span>
           </div>
-          <span class="hint">1=勾心斗角，10=融洽互助</span>
         </div>
         <div class="form-group">
           <label>成长空间评分</label>
@@ -636,12 +740,12 @@ body {
             <input type="range" id="growthScore" min="1" max="10" value="6" oninput="document.getElementById('growthScoreVal').textContent=this.value">
             <span class="range-value" id="growthScoreVal">6</span>
           </div>
-          <span class="hint">1=毫无成长，10=快速成长有晋升通道</span>
         </div>
+      </div>
+      <div class="form-grid" style="margin-top:1rem">
         <div class="form-group">
           <label>工作稳定性</label>
           <select id="stability" required>
-            <option value="">请选择</option>
             <option value="high">高（有编制/正式合同，裁员风险低）</option>
             <option value="medium">中（签正式合同，行业有波动）</option>
             <option value="low">低（试用期长/外包/行业不稳定）</option>
@@ -676,6 +780,11 @@ body {
       </div>
     </div>
 
+    <!-- Benchmark Stats -->
+    <div class="bench-row" id="benchStats">
+      <!-- JS filled -->
+    </div>
+
     <!-- Charts -->
     <div class="chart-row">
       <div class="card">
@@ -690,6 +799,23 @@ body {
           <div id="chart-bar" style="width:100%;min-height:360px"></div>
         </figure>
       </div>
+    </div>
+
+    <!-- Salary Comparison Chart -->
+    <div class="card">
+      <figure class="chart-figure">
+        <figcaption>💰 你的薪资 vs 多维度对比（月薪/元）</figcaption>
+        <div id="chart-salary-compare" style="width:100%;min-height:320px"></div>
+      </figure>
+    </div>
+
+    <!-- Commute Cost Detail -->
+    <div class="card" id="commuteDetailCard">
+      <div class="card-title"><span class="icon">🚇</span> 通勤成本明细</div>
+      <div class="commute-detail" id="commuteDetail">
+        <!-- JS filled -->
+      </div>
+      <div id="commuteHumor" style="font-size:0.85rem;color:var(--muted);text-align:center;padding:0.5rem 0"></div>
     </div>
 
     <!-- Dimension Details -->
@@ -711,18 +837,20 @@ body {
 
 </div>
 
+<!-- ===== Footer ===== -->
 <footer class="footer">
   <p>数据参考来源：中国城市规划设计研究院通勤报告、国家统计局、各招聘平台应届生薪资报告、劳动法相关法规</p>
-  <p>本工具仅供参考，实际工作价值因人而异，请结合自身情况综合判断</p>
+  <p style="margin-top:0.25rem">本工具仅供参考，实际工作价值因人而异，请结合自身情况综合判断</p>
 </footer>
 
 <!-- ECharts CDN -->
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 
 <script>
-// ===== Chart Rendering (inline, no external dependency) =====
+// ===== Chart Rendering =====
 var _radarChart = null;
 var _barChart = null;
+var _salaryCompareChart = null;
 var _chartRetryCount = 0;
 var _chartMaxRetries = 30;
 
@@ -732,68 +860,53 @@ function _getChartColor(score) {
   return '#ef4444';
 }
 
+function _ensureDom(dom) {
+  return dom && dom.offsetWidth > 0 && dom.offsetHeight > 0;
+}
+
+function _initChart(dom, existing) {
+  if (existing && existing.getDom() !== dom) {
+    try { existing.dispose(); } catch(e) {}
+    existing = null;
+  }
+  if (!existing) {
+    existing = echarts.init(dom, null, { renderer: 'svg' });
+  }
+  return existing;
+}
+
 function renderAllCharts() {
-  // Check ECharts is loaded
   if (typeof echarts === 'undefined') {
     _chartRetryCount++;
-    if (_chartRetryCount <= _chartMaxRetries) {
-      setTimeout(renderAllCharts, 300);
-    }
+    if (_chartRetryCount <= _chartMaxRetries) setTimeout(renderAllCharts, 300);
     return;
   }
 
   var data = window._chartData;
-  if (!data || !data.dimScores || !data.weights) return;
+  if (!data || !data.dimScores) return;
 
   var dims = data.dimScores;
   var weights = data.weights;
   var dimLabels = {
-    salary: '薪资回报',
-    intensity: '工作强度',
-    commute: '通勤成本',
-    living: '生活性价比',
-    benefits: '福利保障',
-    environment: '工作环境'
+    salary: '薪资回报', intensity: '工作强度', commute: '通勤成本',
+    living: '生活性价比', benefits: '福利保障', environment: '工作环境'
   };
   var dimOrder = ['salary', 'intensity', 'commute', 'living', 'benefits', 'environment'];
-  var names = dimOrder.map(function(k) { return dimLabels[k]; });
   var scores = dimOrder.map(function(k) { return dims[k]; });
   var colors = scores.map(_getChartColor);
   var weightLabels = dimOrder.map(function(k) { return dimLabels[k] + ' (' + weights[k] + '%)'; });
 
   // ===== Radar Chart =====
   var radarDom = document.getElementById('chart-radar');
-  if (radarDom) {
-    // Ensure container has dimensions before init
-    if (radarDom.offsetWidth === 0 || radarDom.offsetHeight === 0) {
-      _chartRetryCount++;
-      if (_chartRetryCount <= _chartMaxRetries) {
-        setTimeout(function() { renderAllCharts(); }, 100);
-      }
-      return;
-    }
-    // Dispose old instance if container was recreated
-    if (_radarChart && _radarChart.getDom() !== radarDom) {
-      _radarChart.dispose();
-      _radarChart = null;
-    }
-    if (!_radarChart) {
-      _radarChart = echarts.init(radarDom, null, { renderer: 'svg' });
-    }
+  if (radarDom && _ensureDom(radarDom)) {
+    _radarChart = _initChart(radarDom, _radarChart);
     _radarChart.setOption({
       animation: false,
       color: ['#3b82f6'],
-      tooltip: {
-        trigger: 'item',
-        appendToBody: true,
-        formatter: function(p) { return p.name + '<br/>得分: <b>' + p.value + '</b>'; }
-      },
+      tooltip: { trigger: 'item', appendToBody: true, formatter: function(p) { return p.name + '<br/>得分: <b>' + p.value + '</b>'; } },
       radar: {
-        center: ['50%', '52%'],
-        radius: '65%',
-        indicator: dimOrder.map(function(k) {
-          return { name: dimLabels[k] + '\n(' + weights[k] + '%)', max: 100 };
-        }),
+        center: ['50%', '52%'], radius: '65%',
+        indicator: dimOrder.map(function(k) { return { name: dimLabels[k] + '\n(' + weights[k] + '%)', max: 100 }; }),
         axisName: { color: '#1e293b', fontSize: 11, fontWeight: 600 },
         splitArea: { areaStyle: { color: ['transparent'] } },
         splitLine: { lineStyle: { color: '#e2e8f0' } },
@@ -806,57 +919,40 @@ function renderAllCharts() {
           lineStyle: { color: '#3b82f6', width: 2 },
           itemStyle: { color: '#3b82f6' }
         }],
-        symbol: 'circle',
-        symbolSize: 6
+        symbol: 'circle', symbolSize: 6
       }]
     }, true);
   }
 
   // ===== Bar Chart =====
   var barDom = document.getElementById('chart-bar');
-  if (barDom) {
-    if (barDom.offsetWidth === 0 || barDom.offsetHeight === 0) {
-      _chartRetryCount++;
-      if (_chartRetryCount <= _chartMaxRetries) {
-        setTimeout(function() { renderAllCharts(); }, 100);
-      }
-      return;
-    }
-    if (_barChart && _barChart.getDom() !== barDom) {
-      _barChart.dispose();
-      _barChart = null;
-    }
-    if (!_barChart) {
-      _barChart = echarts.init(barDom, null, { renderer: 'svg' });
-    }
+  if (barDom && _ensureDom(barDom)) {
+    _barChart = _initChart(barDom, _barChart);
     _barChart.setOption({
       animation: false,
-      tooltip: {
-        trigger: 'axis',
-        appendToBody: true,
-        formatter: function(params) { return params[0].name + '<br/>得分: <b>' + params[0].value + '</b>'; }
-      },
+      tooltip: { trigger: 'axis', appendToBody: true, formatter: function(p) { return p[0].name + '<br/>得分: <b>' + p[0].value + '</b>'; } },
       grid: { left: '15%', right: '10%', top: '8%', bottom: '8%' },
-      xAxis: {
-        type: 'value', max: 100,
-        axisLabel: { color: '#64748b', fontSize: 11 },
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
-        splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
-      },
-      yAxis: {
-        type: 'category', data: weightLabels,
-        axisLabel: { color: '#1e293b', fontSize: 11, fontWeight: 600 },
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
-        axisTick: { show: false }
-      },
-      series: [{
-        type: 'bar',
-        data: scores.map(function(s, i) {
-          return { value: s, itemStyle: { color: colors[i], borderRadius: [0, 6, 6, 0] } };
-        }),
-        barWidth: 22,
-        label: { show: true, position: 'right', color: '#1e293b', fontSize: 12, fontWeight: 700, formatter: '{c}分' }
-      }]
+      xAxis: { type: 'value', max: 100, axisLabel: { color: '#64748b', fontSize: 11 }, axisLine: { lineStyle: { color: '#e2e8f0' } }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+      yAxis: { type: 'category', data: weightLabels, axisLabel: { color: '#1e293b', fontSize: 11, fontWeight: 600 }, axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false } },
+      series: [{ type: 'bar', data: scores.map(function(s, i) { return { value: s, itemStyle: { color: colors[i], borderRadius: [0, 6, 6, 0] } }; }), barWidth: 22, label: { show: true, position: 'right', color: '#1e293b', fontSize: 12, fontWeight: 700, formatter: '{c}分' } }]
+    }, true);
+  }
+
+  // ===== Salary Comparison Chart =====
+  var salDom = document.getElementById('chart-salary-compare');
+  if (salDom && _ensureDom(salDom) && data.salaryCompare) {
+    _salaryCompareChart = _initChart(salDom, _salaryCompareChart);
+    var sc = data.salaryCompare;
+    var cats = ['你的月薪', '你所在城市\n应届生均薪', '你所在行业\n应届生均薪', '全国应届生\n均薪', '25-26岁\n(3年经验)均薪'];
+    var vals = [sc.userSalary, sc.cityAvg, sc.industryAvg, sc.nationalAvg, sc.age25Avg];
+    var compColors = ['#3b82f6', '#94a3b8', '#f59e0b', '#10b981', '#8b5cf6'];
+    _salaryCompareChart.setOption({
+      animation: false,
+      tooltip: { trigger: 'axis', appendToBody: true, formatter: function(p) { return p[0].name + '<br/><b>¥' + p[0].value.toLocaleString() + '</b>'; } },
+      grid: { left: '22%', right: '12%', top: '8%', bottom: '8%' },
+      xAxis: { type: 'value', axisLabel: { color: '#64748b', fontSize: 11, formatter: '¥{value}' }, axisLine: { lineStyle: { color: '#e2e8f0' } }, splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } } },
+      yAxis: { type: 'category', data: cats, axisLabel: { color: '#1e293b', fontSize: 10, fontWeight: 600 }, axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false } },
+      series: [{ type: 'bar', data: vals.map(function(v, i) { return { value: v, itemStyle: { color: compColors[i], borderRadius: [0, 6, 6, 0] } }; }), barWidth: 20, label: { show: true, position: 'right', color: '#1e293b', fontSize: 11, fontWeight: 700, formatter: '¥{c}' } }]
     }, true);
   }
 }
@@ -869,6 +965,7 @@ function _bindResize() {
   window.addEventListener('resize', function() {
     if (_radarChart) _radarChart.resize();
     if (_barChart) _barChart.resize();
+    if (_salaryCompareChart) _salaryCompareChart.resize();
   });
 }
 _bindResize();
@@ -897,20 +994,39 @@ var CITY_DATA = {
   other:      { tier: 4, name: '三线及以下', avgSalary: 3500, avgCommute: 25, rentMin: 500, rentMax: 1000, foodMin: 800, foodMax: 1200, livingMin: 1800, decentLine: 4500 }
 };
 
+// ===== National Benchmark Data =====
+var NATIONAL_AVG_SALARY = 5800; // 2024全国应届生平均月薪
+var NATIONAL_AVG_HOURS = 48.6;  // 全国平均每周工作小时数
+var NATIONAL_AVG_COMMUTE = 36;  // 全国平均通勤时间(分钟)
+var AGE_SALARY = {
+  fresh: 5500,   // 22-23岁 应届生
+  three: 9000,   // 25-26岁 3年经验
+  five: 13000    // 28-30岁 5年+经验
+};
+
+// Commute mode data
+var COMMUTE_MODE = {
+  metro: { name: '地铁/轻轨', avgCostPerDay: 8, icon: '🚇', humor: '每天在地铁里思考人生，何尝不是一种修行' },
+  bus:   { name: '公交', avgCostPerDay: 4, icon: '🚌', humor: '公交车上的风景每天都在变，但迟到的理由永远不变——堵车' },
+  car:   { name: '自驾', avgCostPerDay: 30, icon: '🚗', humor: '方向盘在手，堵车我有。停车费比油费还贵了解一下？' },
+  bike:  { name: '骑行/步行', avgCostPerDay: 0, icon: '🚲', humor: '绿色出行，低碳环保，顺便还能省下健身房的钱' },
+  taxi:  { name: '打车/网约车', avgCostPerDay: 40, icon: '🚕', humor: '每天打车的你是真·都市精英，但钱包在哭泣' }
+};
+
 // ===== Industry Data =====
 var INDUSTRY_DATA = {
-  internet:       { name: '互联网/IT', avgHours: 55, salaryMultiplier: 1.3 },
-  finance_ib:     { name: '金融(券商/投行)', avgHours: 55, salaryMultiplier: 1.25 },
-  finance_bank:   { name: '金融(银行/保险)', avgHours: 44, salaryMultiplier: 1.1 },
-  audit:          { name: '审计/四大', avgHours: 60, salaryMultiplier: 1.0 },
-  fmcg:           { name: '快消/管培', avgHours: 45, salaryMultiplier: 1.05 },
-  manufacturing:  { name: '制造业', avgHours: 48, salaryMultiplier: 0.9 },
-  construction:   { name: '建筑/房地产', avgHours: 50, salaryMultiplier: 0.95 },
-  education:      { name: '教育/培训', avgHours: 45, salaryMultiplier: 0.85 },
-  medical:        { name: '医疗/护理', avgHours: 50, salaryMultiplier: 0.9 },
-  soe:            { name: '国企/央企', avgHours: 42, salaryMultiplier: 0.9 },
-  foreign:        { name: '外企', avgHours: 42, salaryMultiplier: 1.1 },
-  other_ind:      { name: '其他行业', avgHours: 48, salaryMultiplier: 0.85 }
+  internet:       { name: '互联网/IT', avgHours: 55, salaryMultiplier: 1.3, avgFreshSalary: 8500 },
+  finance_ib:     { name: '金融(券商/投行)', avgHours: 55, salaryMultiplier: 1.25, avgFreshSalary: 9000 },
+  finance_bank:   { name: '金融(银行/保险)', avgHours: 44, salaryMultiplier: 1.1, avgFreshSalary: 7000 },
+  audit:          { name: '审计/四大', avgHours: 60, salaryMultiplier: 1.0, avgFreshSalary: 9000 },
+  fmcg:           { name: '快消/管培', avgHours: 45, salaryMultiplier: 1.05, avgFreshSalary: 7500 },
+  manufacturing:  { name: '制造业', avgHours: 48, salaryMultiplier: 0.9, avgFreshSalary: 5000 },
+  construction:   { name: '建筑/房地产', avgHours: 50, salaryMultiplier: 0.95, avgFreshSalary: 5500 },
+  education:      { name: '教育/培训', avgHours: 45, salaryMultiplier: 0.85, avgFreshSalary: 4500 },
+  medical:        { name: '医疗/护理', avgHours: 50, salaryMultiplier: 0.9, avgFreshSalary: 4800 },
+  soe:            { name: '国企/央企', avgHours: 42, salaryMultiplier: 0.9, avgFreshSalary: 5500 },
+  foreign:        { name: '外企', avgHours: 42, salaryMultiplier: 1.1, avgFreshSalary: 7500 },
+  other_ind:      { name: '其他行业', avgHours: 48, salaryMultiplier: 0.85, avgFreshSalary: 4800 }
 };
 
 // ===== Company Type Data =====
@@ -927,21 +1043,16 @@ var COMPANY_DATA = {
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 function scoreSalary(monthlySalary, cityData, industryData, workHours) {
-  // Actual hourly wage
   var hourlyWage = monthlySalary / (workHours * 4.345);
-  // Industry-adjusted city average salary → hourly
   var adjAvgSalary = cityData.avgSalary * industryData.salaryMultiplier;
   var avgHourlyWage = adjAvgSalary / (industryData.avgHours * 4.345);
-  // Score: at average = 60, 2x average = 100
   var ratio = hourlyWage / avgHourlyWage;
   var score = clamp(ratio * 50 + 20, 0, 100);
   return { score: score, hourlyWage: hourlyWage, avgHourlyWage: avgHourlyWage, ratio: ratio };
 }
 
 function scoreIntensity(workHours, overtime, otPay, companyData) {
-  // Base: 40h = 100, 72h = 20
   var baseScore = clamp(100 - (workHours - 40) * 2.5, 10, 100);
-  // Overtime modifier
   var otMod = { never: 1.1, rarely: 1.05, sometimes: 0.95, often: 0.85, always: 0.7 };
   var otPayMod = { yes: 1.05, some: 0.95, tiaoxiu: 0.9, no: 0.8 };
   var score = baseScore * (otMod[overtime] || 1) * (otPayMod[otPay] || 1);
@@ -949,32 +1060,26 @@ function scoreIntensity(workHours, overtime, otPay, companyData) {
 }
 
 function scoreCommute(commuteMin, cityData) {
-  // 15min = 100, 60min = 30
   var score = clamp(100 - (commuteMin - 15) * 1.55, 10, 100);
   return score;
 }
 
-function scoreLiving(monthlySalary, cityData) {
-  // Simplified: monthly net ≈ salary * 0.82 (after tax & insurance)
+function scoreLiving(monthlySalary, cityData, monthlyRent, commuteCost) {
+  // Net income minus actual rent & commute
   var netIncome = monthlySalary * 0.82;
-  var avgLivingCost = (cityData.livingMin + cityData.decentLine) / 2;
-  var ratio = netIncome / avgLivingCost;
-  // ratio 1.0 = 60, ratio 2.0 = 100
+  var actualLivingCost = (cityData.foodMin + cityData.foodMax) / 2 + monthlyRent + commuteCost + 500; // +500 for misc
+  var ratio = netIncome / actualLivingCost;
   var score = clamp(ratio * 50 + 10, 0, 100);
-  return { score: score, netIncome: netIncome, avgLivingCost: avgLivingCost, ratio: ratio };
+  return { score: score, netIncome: netIncome, actualLivingCost: actualLivingCost, ratio: ratio, monthlyRent: monthlyRent, commuteCost: commuteCost };
 }
 
 function scoreBenefits(annualLeave, insurance, housingFund, perks) {
   var score = 0;
-  // Annual leave: 5 days = 60, 15+ days = 100
   score += clamp(annualLeave * 5.7 + 31.5, 20, 45);
-  // Insurance
   var insMap = { full: 20, min: 12, partial: 6, none: 0 };
   score += insMap[insurance] || 0;
-  // Housing fund
   var hfMap = { '12': 15, '10': 12, '8': 10, '7': 8, '5': 6, '0': 0 };
   score += hfMap[housingFund] || 0;
-  // Perks
   score += perks.length * 2.5;
   return clamp(score, 0, 100);
 }
@@ -985,57 +1090,64 @@ function scoreEnvironment(envScore, teamScore, growthScore, stability) {
   return clamp(base * (stabMap[stability] || 1), 0, 100);
 }
 
-// ===== Dimension Comments =====
+// ===== HUMOROUS Dimension Comments =====
 function getSalaryComment(score, ratio, hourlyWage, avgHourlyWage) {
-  if (score >= 85) return '你的时薪远超同城同行业平均水平，薪资回报非常出色！';
-  if (score >= 70) return '你的时薪高于平均水平，在同届毕业生中属于中上水平。';
-  if (score >= 55) return '你的时薪与行业平均水平接近，属于正常范围。';
-  if (score >= 40) return '你的时薪略低于平均水平，可以考虑在适当时机争取调薪。';
-  return '你的时薪明显低于行业均值，建议关注薪资成长空间或考虑跳槽机会。';
+  if (score >= 85) return '你的时薪简直是"别人家的孩子"级别！老板看了都想给你加鸡腿🍗';
+  if (score >= 70) return '薪资不错，属于"月底还能剩点钱吃火锅"的水平，继续保持！';
+  if (score >= 55) return '薪资中规中矩，属于"够花但不敢乱花"的普通打工人口味。';
+  if (score >= 40) return '时薪略低，算下来可能还不如楼下奶茶店店员…但是别慌，咱有成长空间！';
+  return '时薪感人，建议把工资条裱起来提醒自己：知识改变命运，跳槽改变薪资。';
 }
 
 function getIntensityComment(score, workHours) {
-  if (score >= 85) return '工作强度合理，拥有良好的工作生活平衡，这是长期职业发展的健康基础。';
-  if (score >= 70) return '工作强度尚可接受，偶尔加班属于正常范围。';
-  if (score >= 55) return '工作强度偏高，需要注意劳逸结合，避免长期过劳影响健康。';
-  if (score >= 40) return '工作强度较大，加班频繁，建议评估这份工作是否值得付出如此多的时间。';
-  return '工作强度过高，已接近或达到996水平，长期如此可能严重影响身心健康。';
+  if (score >= 85) return '工作强度合理，下班还能追剧打游戏，这才是生活该有的样子！';
+  if (score >= 70) return '偶尔加班，属于"还能接受但别太过分"的舒适区边缘。';
+  if (score >= 55) return '加班有点频繁，你的工位是不是已经长出了枕头和毛毯？';
+  if (score >= 40) return '工作强度较大，建议把"加班使我快乐"设成手机壁纸，自我催眠…';
+  return '996警告！你的身体在抗议，你的头发在逃亡，你的社交生活已经进了ICU。';
 }
 
 function getCommuteComment(score, commuteMin) {
-  if (score >= 85) return '通勤时间很短，每天能节省大量时间用于学习、休息和社交。';
-  if (score >= 70) return '通勤时间在合理范围内，对生活质量影响不大。';
-  if (score >= 55) return '通勤时间偏长，每天在路上花费不少时间，建议考虑搬家或灵活办公。';
-  if (score >= 40) return '通勤时间较长，长期通勤会消耗大量精力，建议优先考虑租房就近。';
-  return '通勤时间过长，严重影响生活质量，强烈建议搬家到公司附近或换工作。';
+  if (score >= 85) return '通勤时间短到令人羡慕！每天多睡半小时，比任何护肤品都管用。';
+  if (score >= 70) return '通勤还算友好，在地铁上刷刷手机，不知不觉就到站了。';
+  if (score >= 55) return '通勤时间偏长，你在地铁上已经追完了三部剧，是时候考虑搬家了。';
+  if (score >= 40) return '每天花在路上的时间够学一门新技能了，你的通勤时间正在"偷走"你的青春。';
+  return '你的通勤时间申请了吉尼斯纪录吗？强烈建议搬家，或者把地铁当第二个家。';
 }
 
 function getLivingComment(score, ratio) {
-  if (score >= 85) return '薪资扣除生活成本后仍有大量结余，财务自由度较高，可以开始储蓄和投资。';
-  if (score >= 70) return '收入足以覆盖生活成本并有一定结余，财务状况健康。';
-  if (score >= 55) return '收入基本覆盖生活成本，但结余不多，建议做好预算管理。';
-  if (score >= 40) return '收入勉强覆盖基本生活开销，几乎没有结余，属于"月光族"状态。';
-  return '收入可能不足以覆盖基本生活成本，需要家里支持或压缩开支，财务压力较大。';
+  if (score >= 85) return '扣除开销后还有大把结余，恭喜你正式进入"存钱自由"阶段！';
+  if (score >= 70) return '收入和支出基本和谐共处，偶尔还能出去浪一圈，小日子不错。';
+  if (score >= 55) return '勉强维持收支平衡，属于"钱刚刚好够花，月底靠花呗续命"的经典状态。';
+  if (score >= 40) return '月光族认证！你的钱包和你的发际线一样，越来越薄…';
+  return '入不敷出警告！你的工资和你的房租在进行一场不平等战争，房租完胜。';
 }
 
 function getBenefitsComment(score, annualLeave, insurance) {
-  if (score >= 80) return '福利保障非常完善，说明公司正规且重视员工权益。';
-  if (score >= 60) return '福利保障基本达标，五险一金和年假处于正常水平。';
-  if (score >= 40) return '福利保障一般，某些方面（如公积金或年假）有待改善。';
-  return '福利保障较为薄弱，五险一金可能不完善，建议关注自身权益保障。';
+  if (score >= 80) return '五险一金拉满，年假管够，公司福利好到让你怀疑是不是进了一家"神仙公司"。';
+  if (score >= 60) return '福利保障基本到位，属于"该有的都有，不该有的也没有"的正常水平。';
+  if (score >= 40) return '福利有点寒酸，年假比熊猫还稀有，公积金比你的年终奖还薄。';
+  return '福利保障约等于没有，建议把劳动合同裱起来，时刻提醒自己：这是家"狼性"公司。';
 }
 
 function getEnvComment(score) {
-  if (score >= 80) return '工作环境、团队氛围和成长空间都非常优秀，是理想的工作场所。';
-  if (score >= 60) return '工作环境整体不错，在团队氛围和成长空间方面有一定优势。';
-  if (score >= 40) return '工作环境一般，某些方面（如办公环境或成长空间）有待改善。';
-  return '工作环境不太理想，可能影响工作积极性和职业发展。';
+  if (score >= 80) return '办公环境舒适，团队氛围融洽，同事不是同事，是"战友"！';
+  if (score >= 60) return '环境还不错，工位虽小但五脏俱全，同事之间相敬如宾。';
+  if (score >= 40) return '环境一般，会议室永远被占，茶水间的咖啡豆已经过期三个月了。';
+  return '办公环境堪忧，建议自带绿植净化空气，自带零食治愈心情。';
 }
+
+// ===== Humorous Commute Messages =====
+var COMMUTE_HUMOR = [
+  '你知道吗？每年你在通勤上花的时间，够你学会一门乐器、读完20本书、或者追完50部剧。选择权在你手里——但你都用来刷手机了。',
+  '假设你每天通勤{min}分钟，一年下来就是{yearHours}小时，相当于{yearDays}个整天！这时间够你从北京骑自行车到拉萨了。',
+  '你的通勤时间比全国{moreThan}%的人要长，你和他们唯一的区别是——他们可能已经搬家了。',
+  '如果你用通勤时间来做副业，按你的时薪算，每年损失约¥{loss}。这钱够买一台新iPhone了，而且还是Pro Max。',
+  '研究表明，每增加10分钟通勤时间，幸福感下降约5%。你现在的通勤时间，大概已经把你的幸福感"打折"到清仓甩卖水平了。'
+];
 
 // ===== Percentile Calculation =====
 function getPercentile(totalScore) {
-  // Model: scores roughly follow a normal-ish distribution centered around 55
-  // Using a simplified cumulative distribution
   if (totalScore >= 90) return 97;
   if (totalScore >= 85) return 93;
   if (totalScore >= 80) return 88;
@@ -1052,10 +1164,10 @@ function getPercentile(totalScore) {
 }
 
 function getGrade(score) {
-  if (score >= 80) return { text: '优秀', cls: 'grade-a' };
-  if (score >= 65) return { text: '良好', cls: 'grade-b' };
-  if (score >= 50) return { text: '一般', cls: 'grade-c' };
-  return { text: '较差', cls: 'grade-d' };
+  if (score >= 80) return { text: '优秀', cls: 'grade-a', emoji: '🏆' };
+  if (score >= 65) return { text: '良好', cls: 'grade-b', emoji: '👍' };
+  if (score >= 50) return { text: '一般', cls: 'grade-c', emoji: '🤔' };
+  return { text: '较差', cls: 'grade-d', emoji: '😅' };
 }
 
 function getFinalEval(totalScore, dimScores) {
@@ -1064,36 +1176,102 @@ function getFinalEval(totalScore, dimScores) {
   var suggestions = [];
 
   if (totalScore >= 80) {
-    evalText = '恭喜！你的工作综合性价比非常优秀，在应届生中属于顶尖水平。这份工作在薪资回报、工作强度、生活品质等方面都有很好的平衡。建议继续保持，同时关注长期职业发展规划，不要因为眼前的好条件而忽视成长。';
+    evalText = '恭喜你！' + grade.emoji + ' 你的工作性价比简直是人中龙凤、马中赤兔、打工界的天花板！这份工作在薪资、强度、生活品质等方面都相当均衡，属于"别人家的offer"级别。不过别飘，好工作是让你成长的平台，不是让你躺平的温床。';
     suggestions = [
-      '利用较高的薪资结余，尽早开始理财和投资规划',
-      '保持学习热情，关注行业趋势，为未来3-5年的职业跃升做准备',
-      '注意工作与生活的平衡，好的工作状态是长期发展的基础'
+      '趁现在工资有结余，赶紧开始理财，让钱生钱才是终极奥义',
+      '保持学习，别让舒适区变成温水煮青蛙的那口锅',
+      '记得请那个还在996的朋友吃顿饭，友情比工资重要（当然如果你工资高，你请客）'
     ];
   } else if (totalScore >= 65) {
-    evalText = '你的工作综合性价比良好，整体处于中上水平。这份工作总体上是不错的选择，但可能在某些维度上还有提升空间。建议针对得分较低的维度进行改善。';
+    evalText = '不错不错！' + grade.emoji + ' 你的工作性价比处于中上水平，属于"虽然不是最靓的仔，但绝对不差"的那种。这份工作有亮点也有槽点，但总体来说——值得干！建议在保住饭碗的同时，偷偷提升自己，为下一次跳槽攒筹码。';
     suggestions = [
-      '关注得分较低的维度，思考是否有改善的可能性',
-      '在工作稳定的前提下，可以开始培养副业或第二技能',
-      '定期评估自身市场价值，保持对外部机会的敏感度'
+      '关注得分低的维度，看看有没有"花小钱办大事"的改善方法',
+      '工作之余培养个副业或者技能，技多不压身，钱多不怕事',
+      '定期更新简历，保持对市场的嗅觉——你不是在跳槽，你是在"价值发现"'
     ];
   } else if (totalScore >= 50) {
-    evalText = '你的工作综合性价比处于中等水平，在应届生中属于正常范围。这份工作有优点也有不足，建议你理性看待，在积累经验的同时，积极寻找改善现状的方法。';
+    evalText = '中规中矩~ ' + grade.emoji + ' 你的工作性价比属于"大多数人的大多数情况"，不好不坏，平平淡淡才是真。怎么说呢，这份工作不会让你暴富，但也不会让你饿死。建议把它当成一个"跳板"，积累经验然后去更好的地方。';
     suggestions = [
-      '将有优势的维度作为现阶段的核心竞争力来培养',
-      '针对短板制定改善计划，如通过搬家缩短通勤、与上级沟通工作量等',
-      '积累1-2年经验后，可以考虑跳槽到性价比更高的平台'
+      '把优势维度当成你的核心竞争力，写在简历上给下家看',
+      '针对短板制定改善计划——比如搬家缩短通勤、跟领导谈谈工作量',
+      '积累1-2年经验后，你就是"有经验的应届生"了，身价不一样！'
     ];
   } else {
-    evalText = '你的工作综合性价比偏低，在应届生中处于靠后位置。这可能意味着当前工作在薪资、强度、通勤或福利等方面存在明显短板。建议认真评估这份工作是否值得长期坚持，并积极寻找更好的机会。';
+    evalText = '嗯…说实话 ' + grade.emoji + ' 你的工作性价比不太乐观，在应届生中属于"燃烧自己、照亮老板"的类型。可能是薪资太低、加班太多、通勤太远——或者三者齐活。别灰心，第一份工作本来就是用来试错的，重要的是知道哪里不好然后去改变。';
     suggestions = [
-      '认真分析各维度得分，找出最影响生活质量的核心问题',
-      '如果短期内无法改变现状，建议制定明确的"逃离计划"和时间节点',
-      '关注同行业其他公司的待遇和招聘信息，准备跳槽',
-      '不要因为"第一份工作"而委曲求全，应届生的试错成本相对较低'
+      '认真看看各维度得分，找出最让你"肉疼"的那个问题优先解决',
+      '如果短期内改变不了，给自己定个"逃离倒计时"——比如"再干6个月就跳"',
+      '多刷刷招聘网站，机会是留给有准备的人的，也是留给忍不了的人的',
+      '记住：应届生第一份工作最大的优势就是——试错成本低，怎么选都不算错'
     ];
   }
   return { evalText: evalText, suggestions: suggestions };
+}
+
+// ===== Benchmark Stats Rendering =====
+function renderBenchStats(userSalary, cityData, industryData, workHours) {
+  var hourlyWage = userSalary / (workHours * 4.345);
+  var nationalHourlyWage = NATIONAL_AVG_SALARY / (NATIONAL_AVG_HOURS * 4.345);
+
+  var items = [
+    {
+      label: '全国应届生均薪',
+      value: '¥' + NATIONAL_AVG_SALARY.toLocaleString(),
+      vs: userSalary > NATIONAL_AVG_SALARY ? '↑ 高于全国均值' : '↓ 低于全国均值',
+      cls: userSalary > NATIONAL_AVG_SALARY ? 'good' : 'bad'
+    },
+    {
+      label: '你所在城市均薪',
+      value: '¥' + cityData.avgSalary.toLocaleString(),
+      vs: userSalary > cityData.avgSalary ? '↑ 高于城市均值' : '↓ 低于城市均值',
+      cls: userSalary > cityData.avgSalary ? 'good' : 'bad'
+    },
+    {
+      label: '全国均时薪',
+      value: '¥' + nationalHourlyWage.toFixed(1) + '/h',
+      vs: hourlyWage > nationalHourlyWage ? '↑ 高于全国时薪' : '↓ 低于全国时薪',
+      cls: hourlyWage > nationalHourlyWage ? 'good' : 'bad'
+    },
+    {
+      label: '行业均周工时',
+      value: industryData.avgHours + 'h/周',
+      vs: workHours > industryData.avgHours ? '↑ 比行业均值更卷' : '↓ 比行业均值轻松',
+      cls: workHours > industryData.avgHours ? 'bad' : 'good'
+    }
+  ];
+
+  var html = '';
+  items.forEach(function(item) {
+    html += '<div class="bench-stat"><div class="stat-label">' + item.label + '</div><div class="stat-value">' + item.value + '</div><div class="stat-vs ' + item.cls + '">' + item.vs + '</div></div>';
+  });
+  document.getElementById('benchStats').innerHTML = html;
+}
+
+// ===== Commute Detail Rendering =====
+function renderCommuteDetail(commuteMin, commuteMode, commuteCost, monthlyRent, rentType) {
+  // Calculate annual costs
+  var annualCommuteHours = commuteMin * 2 * 5 * 52 / 60; // yearly hours
+  var annualCommuteCost = commuteCost * 12;
+  var annualRent = (rentType === 'home' || rentType === 'dorm') ? 0 : monthlyRent * 12;
+  var annualTotal = annualCommuteCost + annualRent;
+
+  var modeData = COMMUTE_MODE[commuteMode] || COMMUTE_MODE['metro'];
+
+  var html = '';
+  html += '<div class="detail-item"><div class="detail-icon">' + modeData.icon + '</div><div class="detail-label">通勤方式</div><div class="detail-value">' + modeData.name + '</div><div class="detail-sub">' + modeData.humor + '</div></div>';
+  html += '<div class="detail-item"><div class="detail-icon">⏰</div><div class="detail-label">年度通勤时间</div><div class="detail-value">' + Math.round(annualCommuteHours) + ' 小时</div><div class="detail-sub">约等于 ' + Math.round(annualCommuteHours / 24) + ' 个整天</div></div>';
+  html += '<div class="detail-item"><div class="detail-icon">💸</div><div class="detail-label">年度通勤+租房</div><div class="detail-value">¥' + annualTotal.toLocaleString() + '</div><div class="detail-sub">占年薪的 ' + (annualTotal > 0 ? Math.round(annualTotal / (parseFloat(document.getElementById('salary').value) * 12) * 100) : 0) + '%</div></div>';
+  document.getElementById('commuteDetail').innerHTML = html;
+
+  // Humor
+  var humorIdx = commuteMin > 60 ? 0 : commuteMin > 40 ? 1 : commuteMin > 25 ? 2 : 3;
+  var humorMsg = COMMUTE_HUMOR[humorIdx]
+    .replace('{min}', commuteMin)
+    .replace('{yearHours}', Math.round(annualCommuteHours))
+    .replace('{yearDays}', Math.round(annualCommuteHours / 24))
+    .replace('{moreThan}', commuteMin > 47 ? '85' : commuteMin > 36 ? '65' : '40')
+    .replace('{loss}', Math.round(annualCommuteHours * (parseFloat(document.getElementById('salary').value) / (parseFloat(document.getElementById('workHours').value) * 4.345))));
+  document.getElementById('commuteHumor').innerHTML = '💬 ' + humorMsg;
 }
 
 // ===== Main Calculation =====
@@ -1104,6 +1282,10 @@ function calculate() {
   var companyType = document.getElementById('companyType').value;
   var workHours = parseFloat(document.getElementById('workHours').value) || 40;
   var commute = parseFloat(document.getElementById('commute').value) || 30;
+  var commuteMode = document.getElementById('commuteMode').value;
+  var commuteCost = parseFloat(document.getElementById('commuteCost').value) || 0;
+  var rentType = document.getElementById('rentType').value;
+  var monthlyRent = parseFloat(document.getElementById('monthlyRent').value) || 0;
   var overtime = document.getElementById('overtime').value;
   var otPay = document.getElementById('otPay').value;
   var annualLeave = parseFloat(document.getElementById('annualLeave').value) || 5;
@@ -1128,7 +1310,7 @@ function calculate() {
   var salResult = scoreSalary(salary, cityData, industryData, workHours);
   var intResult = scoreIntensity(workHours, overtime, otPay, companyData);
   var commResult = scoreCommute(commute, cityData);
-  var livResult = scoreLiving(salary, cityData);
+  var livResult = scoreLiving(salary, cityData, monthlyRent, commuteCost);
   var benResult = scoreBenefits(annualLeave, insurance, housingFund, perks);
   var envResult = scoreEnvironment(envScore, teamScore, growthScore, stability);
 
@@ -1157,11 +1339,11 @@ function calculate() {
   var grade = getGrade(totalScore);
 
   // Render
-  renderResults(totalScore, percentile, grade, dimScores, salResult, livResult, cityData, weights);
-  renderCharts(dimScores, weights);
+  renderResults(totalScore, percentile, grade, dimScores, salResult, livResult, cityData, weights, salary, commute, commuteMode, commuteCost, monthlyRent, rentType, industryData, workHours);
+  renderCharts(dimScores, weights, salary, cityData, industryData);
 }
 
-function renderResults(totalScore, percentile, grade, dimScores, salResult, livResult, cityData, weights) {
+function renderResults(totalScore, percentile, grade, dimScores, salResult, livResult, cityData, weights, salary, commute, commuteMode, commuteCost, monthlyRent, rentType, industryData, workHours) {
   document.getElementById('results').classList.add('show');
   document.getElementById('finalScore').textContent = totalScore;
 
@@ -1170,7 +1352,7 @@ function renderResults(totalScore, percentile, grade, dimScores, salResult, livR
   circle.style.setProperty('--score-pct', totalScore);
 
   // Grade tag
-  document.getElementById('gradeTag').innerHTML = '<span class="score-grade ' + grade.cls + '">' + grade.text + '</span>';
+  document.getElementById('gradeTag').innerHTML = '<span class="score-grade ' + grade.cls + '">' + grade.emoji + ' ' + grade.text + '</span>';
 
   // Summary
   var summaryHTML = '';
@@ -1180,18 +1362,24 @@ function renderResults(totalScore, percentile, grade, dimScores, salResult, livR
   summaryHTML += '<div class="summary-item"><span class="label">月净收入(估)</span><span class="value">¥' + Math.round(livResult.netIncome) + '</span></div>';
   document.getElementById('scoreSummary').innerHTML = summaryHTML;
 
+  // Benchmark stats
+  renderBenchStats(salary, cityData, industryData, workHours);
+
+  // Commute detail
+  renderCommuteDetail(commute, commuteMode, commuteCost, monthlyRent, rentType);
+
   // Dimension cards
   var dims = [
     { key: 'salary', name: '薪资回报', weight: weights.salary, icon: '💰', score: dimScores.salary,
       comment: getSalaryComment(dimScores.salary, salResult.ratio, salResult.hourlyWage, salResult.avgHourlyWage) },
     { key: 'intensity', name: '工作强度', weight: weights.intensity, icon: '⏱️', score: dimScores.intensity,
-      comment: getIntensityComment(dimScores.intensity, parseFloat(document.getElementById('workHours').value)) },
+      comment: getIntensityComment(dimScores.intensity, workHours) },
     { key: 'commute', name: '通勤成本', weight: weights.commute, icon: '🚇', score: dimScores.commute,
-      comment: getCommuteComment(dimScores.commute, parseFloat(document.getElementById('commute').value)) },
+      comment: getCommuteComment(dimScores.commute, commute) },
     { key: 'living', name: '生活性价比', weight: weights.living, icon: '🏠', score: dimScores.living,
       comment: getLivingComment(dimScores.living, livResult.ratio) },
     { key: 'benefits', name: '福利保障', weight: weights.benefits, icon: '🛡️', score: dimScores.benefits,
-      comment: getBenefitsComment(dimScores.benefits, parseFloat(document.getElementById('annualLeave').value), document.getElementById('insurance').value) },
+      comment: getBenefitsComment(dimScores.benefits, parseFloat(document.getElementById('annualLeave').value) || 5, document.getElementById('insurance').value) },
     { key: 'environment', name: '工作环境', weight: weights.environment, icon: '🏢', score: dimScores.environment,
       comment: getEnvComment(dimScores.environment) }
   ];
@@ -1224,18 +1412,20 @@ function renderResults(totalScore, percentile, grade, dimScores, salResult, livR
   document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function renderCharts(dimScores, weights) {
-  window._chartData = { dimScores: dimScores, weights: weights };
+function renderCharts(dimScores, weights, salary, cityData, industryData) {
+  var salaryCompare = {
+    userSalary: salary,
+    cityAvg: cityData.avgSalary,
+    industryAvg: industryData.avgFreshSalary || (cityData.avgSalary * industryData.salaryMultiplier),
+    nationalAvg: NATIONAL_AVG_SALARY,
+    age25Avg: AGE_SALARY.three
+  };
+  window._chartData = { dimScores: dimScores, weights: weights, salaryCompare: salaryCompare };
   _chartRetryCount = 0;
 
-  // Multi-layer delay to ensure DOM is fully painted before chart init
-  // 1. First rAF: let browser complete layout of newly visible #results
-  // 2. Second rAF: let browser paint, then init charts
-  // 3. setTimeout fallback: if charts still blank, retry with 200ms delay
   requestAnimationFrame(function() {
     requestAnimationFrame(function() {
       renderAllCharts();
-      // Fallback: if charts didn't render (0-size containers), retry
       setTimeout(function() {
         var radarDom = document.getElementById('chart-radar');
         if (radarDom && (radarDom.offsetWidth === 0 || radarDom.offsetHeight === 0)) {
